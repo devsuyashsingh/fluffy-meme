@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport meta tag is essential for responsive design on mobile phones -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tally Counter</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better touch feedback and to prevent text selection */
+        .no-select {
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none; /* Firefox */
+            -ms-user-select: none; /* IE10+/Edge */
+            user-select: none; /* Standard */
+        }
+        
+        /* Custom tap-highlight color for mobile (transparent) */
+        .tap-highlight-transparent {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Ensure the body takes up the full height */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif; /* Use a clean, modern font */
+        }
+    </style>
+    <!-- Import Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+
+    <!-- Main container: centers content vertically and horizontally -->
+    <div class="min-h-full flex items-center justify-center p-4">
+        
+        <!-- Counter Card - Added 'relative' for positioning the reset button -->
+        <div class="bg-white dark:bg-gray-800 w-full max-w-md p-6 sm:p-10 rounded-2xl shadow-2xl text-center relative">
+            
+            <!-- Reset Button - Moved to top-right corner, made smaller -->
+            <button id="reset" class="tap-highlight-transparent no-select absolute top-4 right-4
+                                      bg-gray-500 hover:bg-gray-600 active:bg-gray-700 text-white font-bold
+                                      py-2 px-4 rounded-lg text-sm shadow-md
+                                      transform transition-all duration-150 active:scale-95">
+                Reset
+            </button>
+
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white mb-8 no-select">
+                Tally Counter
+            </h1>
+            
+            <!-- Count Display -->
+            <!-- We use min-h-[120px] to prevent layout shift when number of digits changes -->
+            <div class="flex items-center justify-center min-h-[120px] my-8 sm:my-12">
+                <span id="countDisplay" class="text-8xl sm:text-9xl font-black text-indigo-600 dark:text-indigo-400 no-select transition-colors duration-300">
+                    0
+                </span>
+            </div>
+            
+            <!-- Main Control Buttons (+) -->
+            <div class="flex justify-center items-center space-x-4 sm:space-x-6">
+                
+                <!-- Decrement Button (-) - REMOVED -->
+                
+                <!-- Increment Button (+) -->
+                <button id="increment" class="tap-highlight-transparent no-select bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-bold
+                                              w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center 
+                                              text-7xl shadow-lg transform transition-all duration-150 active:scale-95">
+                    +
+                </button>
+                
+            </div>
+            
+            <!-- Reset Button - REMOVED from here -->
+            
+        </div>
+    </div>
+
+    <script>
+        // Wait for the document to be fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Get references to the HTML elements
+            const countDisplay = document.getElementById('countDisplay');
+            const incrementBtn = document.getElementById('increment');
+            // const decrementBtn = document.getElementById('decrement'); // REMOVED
+            const resetBtn = document.getElementById('reset');
+            
+            // Initialize the count
+            // Try to get the saved count from localStorage, or default to 0
+            let count = parseInt(localStorage.getItem('tallyCount')) || 0;
+            const maxCount = 99999; // Set the maximum count
+            
+            // Function to update the display with the current count
+            function updateDisplay() {
+                countDisplay.textContent = count;
+                
+                // Disable the increment button if count reaches maxCount
+                if (count >= maxCount) {
+                    incrementBtn.disabled = true;
+                    // Add Tailwind classes for disabled state
+                    incrementBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    incrementBtn.disabled = false;
+                    // Remove Tailwind classes for disabled state
+                    incrementBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+            
+            // Event listener for the increment button
+            incrementBtn.addEventListener('click', () => {
+                // Only increment if count is less than maxCount
+                if (count < maxCount) {
+                    count++; // Increase the count
+                    localStorage.setItem('tallyCount', count); // Save to localStorage
+                    updateDisplay(); // Update the screen
+                }
+            });
+            
+            // Event listener for the decrement button - REMOVED
+            
+            // Event listener for the reset button
+            resetBtn.addEventListener('click', () => {
+                count = 0; // Reset the count to 0
+                localStorage.setItem('tallyCount', count); // Save reset value
+                updateDisplay(); // Update the screen
+            });
+            
+            // Initial call to set the display (and disable/enable buttons based on loaded count)
+            updateDisplay();
+            
+        });
+    </script>
+
+</body>
+</html>
